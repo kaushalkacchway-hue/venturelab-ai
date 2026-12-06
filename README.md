@@ -7,7 +7,7 @@ Multi-agent business idea evaluator comparing two operating models:
 
 ## Features
 
-- Six specialist agents plus an independent judge.
+- Six specialist agents plus an independent judge, powered by Google Gemini.
 - Optional live web research using Tavily.
 - Side-by-side scores, verdicts, risks, next steps, and agent reports.
 - Research source URLs retained and shown in the interface.
@@ -24,7 +24,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add your API keys to `.env`, then launch:
+Create a Gemini API key in Google AI Studio at https://aistudio.google.com/apikey and add it to `.env`, then launch:
 
 ```bash
 streamlit run app.py
@@ -33,17 +33,18 @@ streamlit run app.py
 ## Deploy on Streamlit Community Cloud
 
 1. Push this repository to GitHub.
-2. Sign in at https://share.streamlit.io/ and choose **New app**.
-3. Select `kaushalkacchway-hue/venturelab-ai`, branch `main`, and file `app.py`.
-4. In the app's **Settings → Secrets**, add:
+2. Sign in at https://share.streamlit.io/ and open the VentureLab AI app.
+3. In the app's **Manage app → Settings → Secrets**, replace the old OpenAI settings with:
 
 ```toml
-OPENAI_API_KEY = "your-openai-api-key"
+GEMINI_API_KEY = "your-gemini-api-key"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 TAVILY_API_KEY = "your-tavily-api-key"
-OPENAI_MODEL = "gpt-4.1-mini"
 ```
 
-5. Save and wait for the app to build. Keep API keys out of GitHub and never commit your local `.env` file.
+4. Save and allow the app to restart. Keep API keys out of GitHub and never commit your local `.env` file.
+
+The Tavily key is optional; without it, the agents evaluate the idea without live external research. Gemini API availability, free-tier quotas, and rate limits depend on Google's current terms and the selected model.
 
 ## Architecture
 
@@ -52,18 +53,18 @@ Streamlit UI -> Orchestrator
   -> optional Tavily web research
   -> Market / Competitor / Financial / Feasibility agents
   -> Solo Founder / Classic Startup advisors
-  -> Independent judge -> JSON evaluation
+  -> Gemini-powered independent judge -> JSON evaluation
 ```
 
 ## Configuration
 
-- `OPENAI_API_KEY` is required.
+- `GEMINI_API_KEY` is required.
+- `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`.
 - `TAVILY_API_KEY` is optional. Without it, evaluation has less current external evidence.
-- `OPENAI_MODEL` defaults to `gpt-4.1-mini`.
 
 ## Testing
 
-A GitHub Actions workflow runs Python syntax compilation on each push and pull request. A live end-to-end evaluation requires valid API keys and incurs provider usage.
+A GitHub Actions workflow runs Python syntax compilation on each push and pull request. A live end-to-end evaluation requires a valid Gemini API key and may be subject to provider quotas or charges.
 
 ## Important limitations
 

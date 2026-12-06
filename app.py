@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 # Load local .env values before importing modules that initialize API clients.
 load_dotenv()
 try:
-    for key in ("OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"):
+    for key in ("GEMINI_API_KEY", "GEMINI_MODEL", "TAVILY_API_KEY"):
         if key in st.secrets and not os.getenv(key):
             os.environ[key] = str(st.secrets[key])
 except Exception:
@@ -17,12 +17,12 @@ from venturelab.orchestrator import evaluate_idea
 
 st.set_page_config(page_title="VentureLab AI", page_icon="🚀", layout="wide")
 st.title("🚀 VentureLab AI")
-st.caption("A multi-agent business idea evaluator for solo founders and venture-scale startups.")
+st.caption("A multi-agent business idea evaluator powered by Google Gemini.")
 
 with st.sidebar:
     st.header("Research settings")
     use_web = st.toggle("Enable live web research", value=True)
-    st.caption("Live research uses Tavily when TAVILY_API_KEY is configured.")
+    st.caption("Live web research uses Tavily when TAVILY_API_KEY is configured.")
     st.divider()
     st.markdown("**Specialist agents**")
     st.write("🧠 Market researcher · 🔎 Competitor analyst")
@@ -35,12 +35,12 @@ constraints = st.text_input("Founder constraints (optional)", placeholder="e.g. 
 mode = st.radio("Evaluation mode", ["Compare both", "Solo Founder", "Classic Startup"], horizontal=True)
 
 if st.button("Evaluate business idea", type="primary", disabled=not idea.strip()):
-    with st.spinner("Specialist agents are researching and evaluating the opportunity..."):
+    with st.spinner("Gemini specialist agents are researching and evaluating the opportunity..."):
         try:
             st.session_state["evaluation"] = evaluate_idea(idea.strip(), audience.strip(), constraints.strip(), use_web, mode)
         except Exception as exc:
             st.error(f"Evaluation failed: {exc}")
-            st.info("Check OPENAI_API_KEY and, for live research, TAVILY_API_KEY.")
+            st.info("Check GEMINI_API_KEY and, for live web research, TAVILY_API_KEY.")
 
 result = st.session_state.get("evaluation")
 if result:

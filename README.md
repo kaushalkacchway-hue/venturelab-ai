@@ -13,7 +13,7 @@ Multi-agent business idea evaluator comparing two operating models:
 - Research source URLs retained and shown in the interface.
 - Explicit treatment of estimates and assumptions.
 
-## Quick start
+## Run locally
 
 ```bash
 git clone https://github.com/kaushalkacchway-hue/venturelab-ai.git
@@ -30,6 +30,21 @@ Add your API keys to `.env`, then launch:
 streamlit run app.py
 ```
 
+## Deploy on Streamlit Community Cloud
+
+1. Push this repository to GitHub.
+2. Sign in at https://share.streamlit.io/ and choose **New app**.
+3. Select `kaushalkacchway-hue/venturelab-ai`, branch `main`, and file `app.py`.
+4. In the app's **Settings → Secrets**, add:
+
+```toml
+OPENAI_API_KEY = "your-openai-api-key"
+TAVILY_API_KEY = "your-tavily-api-key"
+OPENAI_MODEL = "gpt-4.1-mini"
+```
+
+5. Save and wait for the app to build. Keep API keys out of GitHub and never commit your local `.env` file.
+
 ## Architecture
 
 ```text
@@ -45,6 +60,10 @@ Streamlit UI -> Orchestrator
 - `OPENAI_API_KEY` is required.
 - `TAVILY_API_KEY` is optional. Without it, evaluation has less current external evidence.
 - `OPENAI_MODEL` defaults to `gpt-4.1-mini`.
+
+## Testing
+
+A GitHub Actions workflow runs Python syntax compilation on each push and pull request. A live end-to-end evaluation requires valid API keys and incurs provider usage.
 
 ## Important limitations
 

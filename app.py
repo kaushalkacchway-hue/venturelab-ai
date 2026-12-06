@@ -1,4 +1,18 @@
+import os
+
 import streamlit as st
+from dotenv import load_dotenv
+
+# Load local .env values before importing modules that initialize API clients.
+load_dotenv()
+try:
+    for key in ("OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"):
+        if key in st.secrets and not os.getenv(key):
+            os.environ[key] = str(st.secrets[key])
+except Exception:
+    # No Streamlit secrets file is expected during ordinary local development.
+    pass
+
 from venturelab.orchestrator import evaluate_idea
 
 st.set_page_config(page_title="VentureLab AI", page_icon="🚀", layout="wide")

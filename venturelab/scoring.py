@@ -2,11 +2,19 @@ import json
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 load_dotenv()
-client = OpenAI()
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+API_KEY = os.getenv("GEMINI_API_KEY")
+if not API_KEY:
+    raise RuntimeError(
+        "GEMINI_API_KEY is missing. Add it to Streamlit Secrets or your local .env file."
+    )
+
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+client = genai.Client(api_key=API_KEY)
+
 
 def judge(idea: str, audience: str, constraints: str, reports: dict[str, str], mode: str) -> dict:
     prompt = {
@@ -25,13 +33,15 @@ def judge(idea: str, audience: str, constraints: str, reports: dict[str, str], m
             "verdict:string,scores:object,risks:array,next_steps:array},classic_startup:{...}}}"
         ),
     }
-    response = client.chat.completions.create(
+    response = client.models.generate_content(
         model=MODEL,
-        temperature=0.2,
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": "You are an independent startup evaluation committee and judge."},
-            {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)},
-        ],
+        contents=json.dumps(prompt, ensure_ascii=False),
+        config=types.GenerateContentConfig(
+            system_instruction="You are an independent startup evaluation committee and judge.",
+            temperature=0.2,
+            response_mime_type="application/json",
+        ),
     )
-    return json.loads(response.choices[0].message.content)
+    if not response.text:
+        raise RuntimeError("Gemini returned an empty evaluation. Please try again.")
+    return json.loads(response.text)

@@ -15,7 +15,7 @@ def evaluate_idea(idea: str, audience: str = "", constraints: str = "", use_web:
     for agent in ("market_researcher", "competitor_analyst", "financial_analyst", "feasibility_analyst"):
         reports[agent] = ask_agent(agent, idea, audience, constraints, research)
 
-    shared = "\\n\\n".join(f"{name}: {content}" for name, content in reports.items())
+    shared = "\n\n".join(f"{name}: {content}" for name, content in reports.items())
     reports["solo_advisor"] = ask_agent("solo_advisor", idea, audience, constraints, research, shared)
     reports["startup_strategist"] = ask_agent("startup_strategist", idea, audience, constraints, research, shared)
 
